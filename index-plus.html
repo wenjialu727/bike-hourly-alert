@@ -95,7 +95,7 @@ button.cta{color:white}
 const $=id=>document.getElementById(id),D=JSON.parse($('data').textContent);
 const rows=D.rows.map(([day,h,w,last,week,base,n,lo,hi,y,...p])=>({day,h,w,last,week,base,n,lo,hi,y,p,t:Date.parse(day)/3600000+h}));
 const limits=[300,400,500,600],ratios=[1,2,5,10],dev=rows.filter(a=>a.day>='2012-08-01'&&a.day<'2012-10-01'),test=rows.filter(a=>a.day>='2012-10-01'&&a.lo!=null);
-const names=['运营总览','数据探索','数据处理','模型实验室','历史回放','策略模拟'];
+const names=['运营总览','数据探索','数据处理','模型比较','历史回放','策略模拟'];
 let page=0,k=500,r=5,at=rows.findIndex(a=>a.day=='2012-08-05'&&a.h==13),view=0,hour=8,work=1,audit=0,lab=0,period=1,model='nb',trial=0,slider=28;
 const num=(v,d=0)=>v==null||!Number.isFinite(+v)?'—':(+v).toFixed(d),pc=(v,d=1)=>v==null||!Number.isFinite(v)?'—':num(v*100,d)+'%',pad=x=>String(x).padStart(2,'0'),clock=a=>pad(a.h)+':00',stamp=a=>a.day.slice(5)+'　'+clock(a);
 const cut=()=>D['03-cut'].find(x=>x.limit===k&&x.ratio===r),prob=a=>a.p[limits.indexOf(k)];
@@ -132,44 +132,44 @@ function overview(){
  const a=rows[at],t=cut(),p=prob(a),flag=p>=t.logit,other=a.n>=t.reg,back=a.lo==null;
  const history=Array.from({length:12},(_,i)=>rows.slice(Math.max(at-11,0),at+1).find(b=>b.t===a.t-11+i));
  const controls=select('历史日期',dates,a.day,'chooseDate(this.value,rows[at].h)')+select('整点',rows.filter(b=>b.day===a.day).map(x=>x.h),a.h,'chooseDate(rows[at].day,+this.value)',x=>pad(x)+':00')+cfg();
- return intro('全网租借量预报',a.day+'　'+clock(a)+' – '+pad((a.h+1)%24)+':00　·　'+(a.w?'工作日':'休息日')+'　·　'+(back?'历史不足，已回退':a.day<'2012-10-01'?'开发复核期':'末季独立测试'),controls,'CAPITAL BIKESHARE　/　历史模拟')+
- `<div class="grid">${card('本小时预计租借量',num(a.n),'单',back?'历史常态回退':'负二项回归　·　上小时实际 '+(a.last??'缺失')+' 单','feature')}
- ${card('90% 预测区间',back?'未提供':a.lo+' – '+a.hi,back?'':'单',back?'回退时段未单独校准':'末季覆盖 90.9%　·　通勤时段 83.3%')}
+ return intro('下一小时租借量预测',a.day+'　'+clock(a)+' – '+pad((a.h+1)%24)+':00　·　'+(a.w?'工作日':'休息日')+'　·　'+(back?'历史记录不足，采用备用估计':a.day<'2012-10-01'?'验证期':'第四季度独立测试'),controls,'CAPITAL BIKESHARE　/　历史模拟')+
+ `<div class="grid">${card('本小时预计租借量',num(a.n),'单',back?'按历史中位数估计':'负二项回归　·　上小时实际 '+(a.last??'缺失')+' 单','feature')}
+ ${card('90% 预测区间',back?'未提供':a.lo+' – '+a.hi,back?'':'单',back?'历史记录不足，无法估计区间':'第四季度覆盖率 90.9%，通勤时段 83.3%')}
  ${card('达到 '+k+' 单的概率',pc(p),'',back?'训练期同类时段频率':'Logistic 回归　·　提醒线 '+pc(t.logit,0))}</div>
  <div class="grid wide"><section><div class="row"><h2>近 12 小时租借量</h2><div class="split">${legend('已结束小时','blue')}${legend('本小时预测','a')}${legend(k+' 单','alt')}</div></div>
  ${chart(history.map((_,i)=>pad((a.h+13+i)%24)),[{name:'实际',c:'blue',v:history.map((b,i)=>i<11?b?.y??null:null)},{name:'预测',c:'a',v:history.map((b,i)=>i===11?a.n:null)}],11,k,a)}
- <div class="hint">横轴为小时起点，单位为单。断点表示缺少记录。${back?'':'末端色带为本小时预测区间。'}</div></section>
- <section><div class="row"><h2>值班建议</h2><span class="badge">${flag===other?'两条规则一致':'两条规则有分歧'}</span></div>
- <div class="metric ${flag?'warn':'accent'}">${flag?'提前关注':'常规观察'}</div>
- <small>按概率策略判断　·　漏报代价为误报的 ${r} 倍</small>
+ <div class="hint">横轴表示每个小时的开始时间，折线中断处没有记录。${back?'':'最右侧竖线表示预测区间。'}</div></section>
+ <section><div class="row"><h2>值班建议</h2><span class="badge">${flag===other?'两条规则一致':'两种判断不同'}</span></div>
+ <div class="metric ${flag?'warn':'accent'}">${flag?'建议提醒':'暂不提醒'}</div>
+ <small>按预测概率判断。漏报代价为误报的 ${r} 倍</small>
  <div class="bar"><i style="width:${pc(p,4)}"></i><em style="left:${pc(t.logit)}"></em></div>
  ${row('概率提醒线 '+pc(t.logit,0),flag?'提醒':'不提醒')}${row('单量提醒线 '+num(t.reg)+' 单',other?'提醒':'不提醒')}
- ${row('同类时段常态',(a.base??'—')+' 单')}${row('上周同一小时',a.week==null?'无记录':a.week+' 单')}
+ ${row('同类时段中位数',(a.base??'—')+' 单')}${row('上周同一小时',a.week==null?'无记录':a.week+' 单')}
  <div class="buttons pad">${btn('比较策略 →','trial=rows[at].day.slice(5,7)*1>=10?1:0;go(5)','cta')}${btn('模拟值班','go(4)')}</div>${riskNote()}</section></div>
- <div class="row"><small>按完整精度判断。日期与小时仅列出有记录的时段。此处模拟全网租借量，无法推断单站库存。</small><div class="buttons">${btn('查看回退案例',"chooseDate('2012-10-30',13)")}${btn('返回示例',"chooseDate('2012-08-05',13)")}</div></div>`
+ <div class="row"><small>系统按未四舍五入的数值判断是否提醒。这里只能选择有记录的小时，预测结果反映全市租借总量，不能用来判断某个站点是否缺车。</small><div class="buttons">${btn('查看历史记录不足的例子',"chooseDate('2012-10-30',13)")}${btn('返回示例',"chooseDate('2012-08-05',13)")}</div></div>`
 }
 function explore(){
  const g=D['02-hours'].filter(a=>a.work===work),a=g[hour],top=g.reduce((l,v)=>l.median>v.median?l:v);
- return intro('什么时候最忙？','训练期　·　2011 年 1 月至 2012 年 6 月　·　13,003 小时',tabs(['典型日','日历热图','偏差延续'],view,'setView'))+
+ return intro('工作日与休息日的租借量','训练期　·　2011 年 1 月至 2012 年 6 月　·　13,003 小时',tabs(['典型日','日历热图','偏差延续'],view,'setView'))+
  (view===0?`<div class="grid wide"><section><div class="row"><h2>每小时租借量中位数</h2><div class="split">${legend('工作日','a')}${legend('休息日','alt')}</div></div>
  ${chart(g.map(b=>pad(b.hour)),[1,0].map(w=>({name:w?'工作日':'休息日',c:w?'a':'alt',v:D['02-hours'].filter(x=>x.work===w).map(b=>b.median)})),hour)}
  <div class="hint">横轴为小时，纵轴为租借量（单）。虚线标出选中时段。</div></section>
  <section><div class="row">${select('日期类型',[1,0],work,'work=+this.value;draw()',v=>v?'工作日':'休息日')}${select('小时',g.map(z=>z.hour),hour,'hour=+this.value;draw()',v=>pad(v)+':00')}</div>
- <div class="metric">${a.median}<small>单 · 中位数</small></div>${row('记录数',a.n)}${row('中间 50% 的范围',a.q25+' – '+a.q75+' 单')}${row('至少 500 单',pc(a.high/a.n))}${row('典型高峰',pad(top.hour)+':00 · '+top.median+' 单')}</section></div>
- <section><h2>周内配对比较</h2>${table(['工作日减休息日','平均差（单 / 小时）','按周重抽样 95% 区间','工作日更忙'],[['早间 07–09','+197.2','+182.8 至 +211.2','77 / 77 周'],['午间 12–14','−168.1','−191.1 至 −145.6','3 / 77 周'],['傍晚 16–18','+77.7','+59.6 至 +96.5','67 / 77 周']])}<p>77 个完整周中，早间差值都大于午间差值。四周合并的 19 组也同方向，双侧符号检验 p &lt; 0.001。相邻周仍可能相关，不能据此认定因果关系。</p></section>`:
- view===1?`<section>${img('02-calendar','小时租借量日历热图')}<p>训练期高负荷仅占 5.05%。始终不提醒也能得到 94.95% 的准确率，却会漏掉全部 657 个高负荷小时。后续比较需看召回和损失。</p></section>`:
- `<div class="stack"><section>${img('02-deviation','相邻小时偏差散点图')}<p>2012 年 4 月 16 日 9 点，比例延续预测 1,104 单，实际 297 单。方向相同也可能高估变化幅度。</p></section><section>${img('02-lags','滞后相关与分块区间')}${table(['间隔','有效配对','Pearson','Spearman'],D['02-lags'].map(x=>[x.lag+' 小时',x.pairs,num(x.r,3),num(x.rho,3)]))}</section></div>`)
+ <div class="metric">${a.median}<small>单 · 中位数</small></div>${row('记录数',a.n)}${row('第 25 至第 75 百分位数',a.q25+' – '+a.q75+' 单')}${row('至少 500 单',pc(a.high/a.n))}${row('典型高峰',pad(top.hour)+':00 · '+top.median+' 单')}</section></div>
+ <section><h2>同一周内工作日与休息日的比较</h2>${table(['工作日减休息日','平均差（单 / 小时）','按周重抽样 95% 区间','工作日更忙'],[['早间 07–09','+197.2','+182.8 至 +211.2','77 / 77 周'],['午间 12–14','−168.1','−191.1 至 −145.6','3 / 77 周'],['傍晚 16–18','+77.7','+59.6 至 +96.5','67 / 77 周']])}<p>77 个完整周中，早间差值都大于午间差值。四周合并的 19 组也同方向，双侧符号检验 p &lt; 0.001。相邻周仍可能相关，不能据此认定因果关系。</p></section>`:
+ view===1?`<section>${img('02-calendar','小时租借量日历热图')}<p>训练期只有 657 个小时达到 500 单，占 5.05%。如果一律预测为普通时段，准确率也有 94.95%，却一次高峰都识别不出来。因此还要比较召回率和误报、漏报造成的损失。</p></section>`:
+ `<div class="stack"><section>${img('02-deviation','相邻小时偏差散点图')}<p>2012 年 4 月 16 日 9 点，比例延续预测 1,104 单，实际 297 单。沿用上一小时的增长比例，在这个时点明显高估了租借量。</p></section><section>${img('02-lags','滞后相关与分块区间')}${table(['间隔','有效配对','Pearson','Spearman'],D['02-lags'].map(x=>[x.lag+' 小时',x.pairs,num(x.r,3),num(x.rho,3)]))}</section></div>`)
 }
 function setView(i){view=i;draw()}
 function setAudit(i){audit=i;draw()}
 function cleaning(){
  const a=rows.find(x=>x.day==='2012-08-05'&&x.h===13);
- return intro('小时记录与特征核查','训练、校准与开发复核　·　2011 年 1 月至 2012 年 9 月',tabs(['审计台账','时间缺口','异常记录','特征追溯'],audit,'setAudit'))+
- `<div class="grid">${card('日历小时标签','15,336','小时','639 天 × 24 个小时标签')}${card('实际记录','15,211','行','缺口 125 个　·　重复时间键 0 个')}${card('核心特征完整','14,885','行','326 行历史不足　·　保留原始记录')}</div>`+
- [`<section><h2>按用途划分数据</h2>${table(['用途','原始记录','特征完整','历史不足','缺上小时','缺上周同期'],D.audit.map((b,i)=>[['训练','7 月校准','8–9 月复核'][i],b.rows,b.complete,b.fallback,b.no_last,b.no_week]))}<p>缺失原因可以重叠。原表没有空字段，639 天的日合计均与小时表一致。临时及注册用户数只用于核对总量，实测天气、日总量和当小时分项均不进入预测。</p></section>`,
- `<section><h2>125 个缺口中，95 个发生在凌晨 0–5 点</h2><p>例如 2011 年 1 月 2 日缺少 05:00。06:00 的上一行是 04:00，不能充当上小时。按时钟精确查找，缺口保留未知，历史信息不足时回退。</p><div style="max-height:350px;overflow:auto">${table(['缺少的日期','起始小时','处理'],D.gaps.map(a=>[a.date,pad(a.hour)+':00','不填零']))}</div></section>`,
- `<section><h2>17 个训练期异常高值全部保留</h2><p>按工作日状态与小时分组，标出超过上四分位数加三倍四分位距的记录。分项相加与日汇总吻合，缺少判错依据。</p>${table(['日期','小时','日期类型','实际单量'],D['high-tail'].map(a=>[a.dteday,pad(a.hr)+':00',a.workingday?'工作日':'休息日',a.cnt]))}</section>`,
- `<div class="grid two"><section><h2>2012 年 8 月 5 日 13 点 · 预测前</h2>${row('12 点实际租借量',a.last+' 单')}${row('7 月 29 日 13 点',a.week+' 单')}${row('同类时段常态',a.base+' 单')}${row('工作日标志','0 · 休息日')}<p>常态取目标日前第 2–29 天、同小时同类日期的中位数。实际量须在小时结束后才可用。</p></section><section><h2>缺少历史怎么办？</h2><p>单量先回退到近期常态，再取训练期同类时段中位数。概率回退到训练期同类时段的达线频率。回退记录不显示预测区间。</p><div class="note">独立测试中有 44 个回退小时，平均绝对误差为 53.19 单。另有 40 个小时没有实际记录，不填零、不计分。</div></section></div>`][audit]
+ return intro('数据清理与变量构造','训练期、校准期和验证期　·　2011 年 1 月至 2012 年 9 月',tabs(['审计台账','时间缺口','异常记录','特征追溯'],audit,'setAudit'))+
+ `<div class="grid">${card('理论记录数','15,336','小时','639 天 × 24 小时')}${card('实际记录','15,211','行','缺口 125 个　·　未发现重复时段')}${card('可用于主模型的记录','14,885','行','326 行历史不足　·　保留原始记录')}</div>`+
+ [`<section><h2>按用途划分数据</h2>${table(['用途','原始记录','特征完整','历史不足','缺上小时','缺上周同期'],D.audit.map((b,i)=>[['训练','7 月校准','8–9 月复核'][i],b.rows,b.complete,b.fallback,b.no_last,b.no_week]))}<p>缺失原因可以重叠。原表没有空字段，639 天的日合计均与小时表一致。临时用户和注册用户的租借量相加就是总量，因此这两项只用于核对。预测时也不使用当天总量和目标小时的实测天气。</p></section>`,
+ `<section><h2>125 个缺口中，95 个发生在凌晨 0–5 点</h2><p>例如 2011 年 1 月 2 日缺少 05:00。06:00 的上一行是 04:00，不能充当上小时。程序按日期和小时查找记录。找不到时保留缺失值，必要时改用历史中位数。</p><div style="max-height:350px;overflow:auto">${table(['缺少的日期','起始小时','处理'],D.gaps.map(a=>[a.date,pad(a.hour)+':00','不填零']))}</div></section>`,
+ `<section><h2>17 个训练期异常高值全部保留</h2><p>按工作日状态与小时分组，标出超过上四分位数加三倍四分位距的记录。逐项核对后，分项之和与总量一致，日汇总也相符，因此保留这些高值。</p>${table(['日期','小时','日期类型','实际单量'],D['high-tail'].map(a=>[a.dteday,pad(a.hr)+':00',a.workingday?'工作日':'休息日',a.cnt]))}</section>`,
+ `<div class="grid two"><section><h2>2012 年 8 月 5 日 13 点 · 预测前</h2>${row('12 点实际租借量',a.last+' 单')}${row('7 月 29 日 13 点',a.week+' 单')}${row('同类时段中位数',a.base+' 单')}${row('工作日标志','0 · 休息日')}<p>取预测日前第 2 至第 29 天中相同小时的记录，分别计算工作日和休息日的中位数。13 点的实际租借量要到 14 点才知道。</p></section><section><h2>历史记录不足时的估计方法</h2><p>优先使用近期同类时段的中位数，若仍无法计算，则使用训练期中位数。高负荷概率用训练期同类时段的高负荷比例估计。这些时段没有单独校准过预测区间。</p><div class="note">独立测试中有 44 个小时采用备用估计，平均绝对误差为 53.19 单。另有 40 个小时没有实际记录，不填零、不计分。</div></section></div>`][audit]
 }
 const labels={median:'训练中位数',week:'上周同期',typical:'滚动中位数',profile:'滚动中位数',carry:'全额延续',ratio:'比例延续',linear0:'线性 · 初版',linear:'线性回归',poisson0:'Poisson · 初版',nb0:'负二项 · 初版',poisson:'Poisson',nb:'负二项',logit:'Logistic',probit:'Probit',prior:'训练达线率',history:'近期达线率'};
 function setLab(i){lab=i;draw()}
@@ -179,22 +179,22 @@ let plusMode=0,plusModel='cycle'
 function plusLab(){
  const v=plusMode?2208:4337,all=plusData.summary.filter(x=>x.n===v),m=all.find(x=>x.model===plusModel),b=all.find(x=>x.model==='ratio'),nb=all.find(x=>x.model==='nb')
  const keys=['ratio','nb','blend','trend','cycle','weather'],L=['比例延续','负二项','线性组合','加入近期趋势','加入周期偏差','再加历史天气']
- const title=intro('逐月回测：增加哪些信息有用？','2012 年历史开发数据 · 每月初重训 · 不改变末季独立测试',tabs(['1–6 月筛选','7–9 月复核'],plusMode,'switchPlus'),'模型实验室　/　追加实验')
+ const title=intro('逐月回测结果','2012 年 1 至 9 月，每月初重新拟合模型。第四季度的独立测试结果单独报告。',tabs(['1–6 月筛选','7–9 月复核'],plusMode,'switchPlus'),'模型比较　/　追加实验')
  const sub=plusData.monthly.filter(x=>plusMode?x.month>='2012-07':x.month<'2012-07')
- return title+'<div class="row">'+select('对照方案',keys,plusModel,'plusModel=this.value;draw()',x=>L[keys.indexOf(x)])+btn('返回五模型比较','setLab(0)')+'</div><div class="grid">'+card('平均绝对误差',num(m.mae,2),'单',v+' 个完整小时')+card('均方根误差',num(m.rmse,2),'单','较重地惩罚大误差')+card('相对比例规则的误差降幅',pc(1-m.mae/b.mae,2),'','相对负二项少错 '+num(nb.mae-m.mae,3)+' 单 / 小时')+'</div><div class="grid two"><section><h2>逐步加变量 · 误差越低越好</h2>'+table(['方案','MAE','RMSE'],keys.map((x,i)=>{let t=all.find(a=>a.model===x);return [L[i],num(t.mae,3),num(t.rmse,2)]}),keys.indexOf(plusModel))+'</section><section><h2>分月 MAE · 单 / 小时</h2>'+table(['月份','比例延续','负二项','所选方案'],sub.map(a=>[a.month,num(a.ratio,2),num(a.nb,2),num(a[plusModel],2)]))+'<p>正值表示平均少错，负值表示所选方案误差更大。各月仅使用此前记录拟合。</p></section></div><section><h2>为什么保留周期修正作为候选？</h2><p>上半年筛选时周期版 MAE 最低。7–9 月比比例延续少错 1.83 单，但比负二项只少错 0.07 单，七天块区间为 −0.54 至 0.70 单。9 月负二项反而更准。</p><p>天气版只使用已结束小时的天气，第三季度表现最好。该期已用于复核，不能据此重新选型再宣称独立验证成功。正式值班与预警仍用冻结模型。</p></section>'
+ return title+'<div class="row">'+select('对照方案',keys,plusModel,'plusModel=this.value;draw()',x=>L[keys.indexOf(x)])+btn('返回五模型比较','setLab(0)')+'</div><div class="grid">'+card('平均绝对误差',num(m.mae,2),'单',v+' 个完整小时')+card('均方根误差',num(m.rmse,2),'单','对较大的误差更敏感')+card('相对比例规则的误差降幅',pc(1-m.mae/b.mae,2),'','负二项 MAE 减去当前方案 MAE 为 '+num(nb.mae-m.mae,3)+' 单 / 小时')+'</div><div class="grid two"><section><h2>各方案的预测误差（单）</h2>'+table(['方案','MAE','RMSE'],keys.map((x,i)=>{let t=all.find(a=>a.model===x);return [L[i],num(t.mae,3),num(t.rmse,2)]}),keys.indexOf(plusModel))+'</section><section><h2>分月 MAE · 单 / 小时</h2>'+table(['月份','比例延续','负二项','所选方案'],sub.map(a=>[a.month,num(a.ratio,2),num(a.nb,2),num(a[plusModel],2)]))+'<p>每个月只用此前的数据拟合。上方的 MAE 差值为正时，所选方案的平均绝对误差较小。</p></section></div><section><h2>周期修正与历史天气的比较</h2><p>上半年，加入周期修正的线性模型 MAE 最低。7 至 9 月，它的 MAE 比比例延续法低 1.83 单，比逐月拟合的负二项回归低约 0.07 单。后一差值按连续七天分块重抽样得到的 95% 区间为 −0.54 至 0.70 单。单看 9 月，负二项回归误差更小。</p><p>加入历史天气的模型在第三季度误差最小，但上半年选出的模型没有包含天气变量。要判断天气变量的作用能否延续，还需要新的数据。首页预测和预警仍使用原模型。</p></section>'
 }
 function switchPlus(i){plusMode=i;draw()}
 
 function laboratory(){
  if(lab===4)return plusLab()
  const pre=period?'04-':'03-',scope=period?'main':'review',data=D[pre+(lab===1?(period?'classification':'metrics'):'regression')].filter(a=>(a.group||a.period)===scope&&(lab!==1||a.limit===500));
- const title=intro('五种模型的表现','每小时 500 单情景　·　'+(period?'2012 年 10–12 月　·　2,124 个历史完整小时':'2012 年 8–9 月　·　1,464 小时'),tabs(['开发复核','独立测试'],period,'changePeriod'))+
- `<div class="row pad">${tabs(['单量回归','高负荷分类','参数与诊断','预测区间','逐月改进实验'],lab,'setLab')}<small>模型与提醒线均在末季测试前冻结</small></div>`
- if(lab===0)return title+`<section><h2>单量预测误差</h2>${table(['方法','MAE ↓','RMSE ↓','平均偏差','R² ↑'],data.map(a=>[labels[a.model],num(a.MAE,2),num(a.RMSE,2),num(a.bias,2),num(a.R2,4)]),data.findIndex(a=>a.model==='nb'))}<p>${period?'负二项相对比例规则少错 0.95 单，改善区间为 −0.05 至 1.81 单，尚不能确认优势稳定。Poisson 的 RMSE 更低。':'Poisson 的 MAE 最低。负二项只高 0.82%，依据 1% 容差及更接近 1 的离散比选作主模型。初版计数模型用绝对偏差变换，优化版用相对变化。'}</p>${period?'':img('03-gain','相对比例延续的误差改善')}</section>`
- if(lab===1)return title+`<section><h2>概率预测与预警 · 统一 50% 提醒线</h2>${table(['模型','Brier ↓','AUC ↑','精确率','召回率','误报','漏报'],data.map(a=>[labels[a.model],num(a.Brier,5),num(a.AUC,5),pc(a.precision),pc(a.recall),a.fp,a.fn]),data.findIndex(a=>a.model==='logit'))}<p>${period?'Logistic 平均预测 11.73%，实际达线 10.97%。在 60%–70% 概率组中只有 8/19 小时达线。Probit 的 Brier 略低，保留冻结的 Logistic。':'Logistic 概率误差略低。Probit 的 5,720 个训练概率极接近 0 或 1，出现数值警告。'}</p>${period?'':img('03-calibration','开发期概率校准')}</section>`
+ const title=intro('回归与分类模型的比较','高负荷标准为每小时至少 500 单　·　'+(period?'2012 年 10–12 月　·　2,124 个小时的历史变量齐全':'2012 年 8–9 月　·　1,464 小时'),tabs(['开发复核','独立测试'],period,'changePeriod'))+
+ `<div class="row pad">${tabs(['单量回归','高负荷分类','参数与诊断','预测区间','逐月改进实验'],lab,'setLab')}<small>模型参数和提醒阈值在第四季度测试前确定，测试期间保持不变</small></div>`
+ if(lab===0)return title+`<section><h2>单量预测误差</h2>${table(['方法','MAE ↓','RMSE ↓','平均偏差','R² ↑'],data.map(a=>[labels[a.model],num(a.MAE,2),num(a.RMSE,2),num(a.bias,2),num(a.R2,4)]),data.findIndex(a=>a.model==='nb'))}<p>${period?'负二项回归的 MAE 比比例延续法低 0.95 单。两者差值的 95% 区间为 −0.05 至 1.81 单，包含 0。如果更关心较大的预测误差，Poisson 回归的 RMSE 更低。':'将上一小时的偏差改为相对变化后，两种计数模型的误差都减小了。负二项回归的 MAE 比 Poisson 高 0.82%，在预设的 1% 以内，因此根据训练离散比选择了负二项回归。'}</p>${period?'':img('03-gain','相对比例延续的误差改善')}</section>`
+ if(lab===1)return title+`<section><h2>概率预测与预警 · 统一 50% 提醒线</h2>${table(['模型','Brier ↓','AUC ↑','精确率','召回率','误报','漏报'],data.map(a=>[labels[a.model],num(a.Brier,5),num(a.AUC,5),pc(a.precision),pc(a.recall),a.fp,a.fn]),data.findIndex(a=>a.model==='logit'))}<p>${period?'Logistic 预测的平均高负荷概率为 11.73%，实际高负荷占比为 10.97%。预测概率在 60% 至 70% 之间的 19 个小时中，有 8 个小时达到 500 单。Probit 的 Brier 分数略低，但没有据此更换测试前选定的模型。':'Logistic 概率误差略低。Probit 的 5,720 个训练概率极接近 0 或 1，出现数值警告。'}</p>${period?'':img('03-calibration','开发期概率校准')}</section>`
  if(lab===2){
  const models=['linear','poisson','nb','logit','probit'],c=D['03-coefficients'].filter(x=>x.model===model+(['logit','probit'].includes(model)?'500':''));
- return title+`<div class="grid two"><section><div class="row"><h2>训练参数</h2>${select('选择模型',models,model,'model=this.value;draw()',x=>labels[x])}</div>${table(['变量','系数'],c.map(a=>[a.term,num(a.estimate,6)]))}<p>${({linear:'上小时额外多 100 单，其他条件相同，预测在休息日多约 85 单，工作日多约 77 单。',nb:'工作日上小时平滑比值增加 10%，其余条件不变，预测量约增加 8.7%。',poisson:'对数链接下，变化系数表示上小时平滑比值与预测均值的弹性。',logit:'休息日上小时偏差增加 10 单，其余变量固定，达线胜算约乘 1.31。',probit:'系数作用于标准正态分布的分位数，不能直接解释成概率增减。'})[model]}</p></section>
+ return title+`<div class="grid two"><section><div class="row"><h2>训练参数</h2>${select('选择模型',models,model,'model=this.value;draw()',x=>labels[x])}</div>${table(['变量','系数'],c.map(a=>[a.term,num(a.estimate,6)]))}<p>${({linear:'上小时额外多 100 单，其他条件相同，预测在休息日多约 85 单，工作日多约 77 单。',nb:'工作日上小时平滑比值增加 10%，其余条件不变，预测量约增加 8.7%。',poisson:'对数链接下，变化系数表示上小时平滑比值与预测均值的弹性。',logit:'在休息日，其他条件不变时，上一小时的偏差每增加 10 单，高负荷的优势比约为 1.31。这里比较的是发生与不发生的概率之比。',probit:'系数作用于标准正态分布的分位数，不能直接解释成概率增减。'})[model]}</p></section>
  <section><h2>训练残差诊断</h2>${table(['模型','离散比','1 小时相关','24 小时相关'],D['03-diagnostics'].filter(x=>models.includes(x.model)).map(x=>[labels[x.model],num(x.dispersion,2),num(x.lag1,3),num(x.lag24,3)]))}<p>Poisson 过度离散。负二项仍有日周期残差，采用七日块重抽样描述不确定性。</p><div class="note">工作日常态和上周同期均为 450 单、上小时常态为 400 单时，上小时实际由 400 增至 450 单，预计单量从 453.5 升至 501.6 单，达线概率从 18.3% 升至 45.4%。</div></section></div>`}
  return title+`<section><h2>90% 预测区间 · 负二项回归</h2>${period?img('04-coverage','末季覆盖率')+'<p>按预测量调整后，平均宽度从 135.84 单减至 107.44 单。通勤时段仍有 59 个小时落在区间外。</p>':'<p>用 7 月 744 小时的误差校准。固定半宽为 74.49 单，调整半宽为 4.00735 × √(预测量 + 1)。下限取非负整数，上限向上取整。切换独立测试查看覆盖率。</p>'}</section>`
 }
@@ -220,16 +220,16 @@ function replay(){
  const action= !game?btn('开始人工值班','begin(false)','cta')+btn('自动演示','begin(true)'):
  g.done?btn('重新选择','clearGame()','cta'): (g.auto?btn(timer?'暂停':'继续播放','pause()','cta'):shown?btn('下一小时 →','advance()','cta'):btn('暂不提醒','decide(false)')+btn('发出提醒','decide(true)','cta'))+btn('结束本轮','clearGame()');
  const total=rule=>g.log.reduce((s,x)=>s+cost(rule(x.a),x.a),0)
- return intro('四小时模拟值班','开发期　·　每小时至少 '+k+' 单算高负荷　·　误报 1 分，漏报 '+r+' 分，损失越低越好',controls)+
+ return intro('连续四小时的预警模拟','开发期　·　每小时至少 '+k+' 单算高负荷　·　误报 1 分，漏报 '+r+' 分，损失越低越好',controls)+
  `<div class="grid two"><section class="feature"><div class="row"><h2>${stamp(a)} – ${pad((a.h+1)%24)}:00</h2><span class="badge">${!game?'待开始':g.auto?'自动演示':'人工值班'}　${g.i+1} / 4</span></div>
  <div class="bar"><i style="width:${g.log.length*25}%"></i></div>
  <div class="row pad"><div><small>本小时预计</small><div class="metric">${num(a.n)}<small>单</small></div></div><div><small>高负荷概率</small><div class="metric accent">${pc(p)}</div></div></div>
  ${row('上一小时实际',a.last+' 单')}${row('90% 预测区间',a.lo+' – '+a.hi+' 单')}${row('概率提醒线',pc(cut().logit,0))}
- <p aria-live="polite" class="${shown?'warn':''}">${shown?'实际 '+a.y+' 单　·　'+g.log[g.i].result+'　·　损失 '+g.log[g.i].loss+' 分':g.auto?'自动按概率提醒线判断。':'作出决定后揭晓实际单量。'}</p>
+ <p aria-live="polite" class="${shown?'warn':''}">${shown?'实际 '+a.y+' 单　·　'+g.log[g.i].result+'　·　损失 '+g.log[g.i].loss+' 分':g.auto?'自动按概率提醒线判断。':'选择是否提醒后，可以查看实际租借量。'}</p>
  <div class="buttons pad">${action}</div>${riskNote()}</section>
  <section><div class="row"><h2>本轮记录</h2><b class="big">${score} 分损失</b></div>
- ${g.log.length?table(['小时','决定','实际','结果','损失'],g.log.map(x=>[clock(x.a),x.flag?'提醒':'静默',x.a.y,x.result,x.loss])):'<div class="note">从 8–9 月任选连续四个小时。每次判断后记一笔，结束时与三种预设策略比较。</div>'}
- ${g.done?'<h3 class="pad">相同四小时的损失对比</h3>'+row('固定概率线 50%',total(x=>prob(x)>=.5)+' 分')+row('7 月选定概率线',total(x=>prob(x)>=cut().logit)+' 分')+row('7 月选定单量线',total(x=>x.n>=cut().reg)+' 分')+'<p>短片段仅用于解释策略。请到策略模拟查看完整时期。</p>':fixed?'<p>回放中已锁定场景与导航。结束本轮后可切换页面。</p>':'<p>默认片段展示 50% 和 28% 两种提醒线的分歧。切换模式会重新计分。</p>'}</section></div>`
+ ${g.log.length?table(['小时','决定','实际','结果','损失'],g.log.map(x=>[clock(x.a),x.flag?'提醒':'静默',x.a.y,x.result,x.loss])):'<div class="note">选择 8 至 9 月中的连续四个小时。每小时判断一次，结束后可以比较你的选择与三种预设策略的损失。</div>'}
+ ${g.done?'<h3 class="pad">相同四小时的损失对比</h3>'+row('固定概率线 50%',total(x=>prob(x)>=.5)+' 分')+row('7 月选定概率线',total(x=>prob(x)>=cut().logit)+' 分')+row('7 月选定单量线',total(x=>x.n>=cut().reg)+' 分')+'<p>四个小时的结果容易受个别时段影响。完整月份的结果见“策略模拟”。</p>':fixed?'<p>请先结束本轮回放，再切换页面或修改设置。</p>':'<p>默认片段展示 50% 和 28% 两种提醒线的分歧。切换模式会重新计分。</p>'}</section></div>`
 }
 function score(list,limit,ratio,threshold,byCount=false){
  let fp=0,fn=0,tp=0
@@ -250,12 +250,12 @@ function results(){
  <p>每次误报计 1 分，每次漏报计 ${r} 分。损失只在同一门槛与代价下比较。</p></section>
  <section><h2>${v.name} · ${v.line}</h2><div class="metric">${v.loss}<small>分损失</small></div>${row('与固定 50% 相比',diff===0?'持平':(diff>0?'减少 ':'增加 ')+Math.abs(diff)+' 分')}${row('召回率',pc(v.recall))}${row('提醒小时数',v.alerts)}${riskNote()}</section></div>
  <section><h2>逐项核对</h2>${table(['策略','提醒线','提醒','命中','误报','漏报','召回率','损失'],s.map(x=>[x.name,x.line,x.alerts,x.tp,x.fp,x.fn,pc(x.recall),x.loss]),s.length-1)}
- ${trial?'<details><summary>如果每种方法的提醒次数相同</summary><p>按全季得分事后排序，同分取较早的小时。该排名需要未来信息，不能直接用于实时提醒。</p>'+table(['排序依据','提醒预算','命中','漏报','损失'],D['04-budget'].filter(x=>x.limit===k&&x.ratio===r).map(x=>[labels[x.ranker],x.budget,x.hits,x.miss,x.loss]))+'</details>':''}</section>`
+ ${trial?'<details><summary>如果每种方法的提醒次数相同</summary><p>将全季度的预测值从高到低排列，得分相同时优先选较早的小时。实时值班时无法提前知道整个季度的排名。</p>'+table(['排序依据','提醒预算','命中','漏报','损失'],D['04-budget'].filter(x=>x.limit===k&&x.ratio===r).map(x=>[labels[x.ranker],x.budget,x.hits,x.miss,x.loss]))+'</details>':''}</section>`
 }
 function setTrial(i){trial=i;draw()}
 function slide(x){slider=+x;$('pct').textContent=x+'%';$('results').innerHTML=results()}
 function strategy(){
- return intro('提醒线与误报代价',trial?'独立测试　·　10–12 月　·　2,124 个完整小时　·　仅比较冻结策略':'开发复核　·　8–9 月　·　1,464 小时　·　可探索概率线',tabs(['开发模拟','独立测试'],trial,'setTrial'))+
+ return intro('不同提醒阈值下的误报和漏报',trial?'独立测试　·　10–12 月　·　2,124 个完整小时　·　仅比较测试前确定的策略':'开发复核　·　8–9 月　·　1,464 小时　·　可调整提醒阈值',tabs(['开发模拟','独立测试'],trial,'setTrial'))+
  `<section class="row"><div class="filters">${cfg()}</div>${trial?'<small>7 月选定　·　概率线 '+pc(cut().logit,0)+'　/　单量线 '+num(cut().reg)+' 单</small>':`<div style="flex:1;min-width:180px;max-width:450px"><div class="row"><label for="slide">手动概率提醒线</label><b id="pct">${slider}%</b></div><input id="slide" type="range" min="1" max="99" value="${slider}" oninput="slide(this.value)"></div>${btn('恢复 7 月值','setCfg(k,r)')}`}</section>
  <div id="results">${results()}</div>${trial&&k===500?'<details><summary>查看四种漏报代价下的损失曲线</summary>'+img('04-cost','末季各策略的成本曲线')+'</details>':''}`
 }

@@ -13,6 +13,13 @@ s=s.replace("'参数与诊断','预测区间']","'参数与诊断','预测区间
 s=s.replace("</style>",read("code/ui/print.css")+"\n</style>",1)
 s=s.replace("离线运行</span>","2011–2012</span>").replace("下一小时</div>","共享单车值班记录</div>")
 s=s.replace("全网值班总览","全网租借量预报").replace("从原始小时到可用特征","小时记录与特征核查").replace("多少风险值得提醒？","提醒线与误报代价")
+# Edit visible copy only, preserving the frozen scoring scripts and data.
+head,ui=s.rsplit('<script>',1)
+for line in read("code/ui/wording.txt").splitlines():
+ old,new=line.split('|',1)
+ if old not in ui:print('Missing:',old)
+ ui=ui.replace(old,new)
+s=head+'<script>'+ui
 import base64
 for image in Path('figures/print').glob('*.png'):
  original=Path('figures')/image.name
