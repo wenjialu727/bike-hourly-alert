@@ -1,13 +1,13 @@
-# 下一小时会有多忙？
-共享单车全网租借量预测与高负荷预警 · 《统计分析与建模》个人项目
+# 共享单车全网租借量预测与高负荷预警
+《统计分析与建模》个人项目
 
-**[下载字幕演示视频（2 分 24 秒）](Video-Abstract.mp4)** · [增强版离线系统](index-plus.html)
+**[演示视频（旧版界面，2 分 24 秒）](Video-Abstract.mp4)** · [增强版离线系统](index-plus.html)
 
-点击 Code → Download ZIP，解压后用 Chrome 打开 index-plus.html，无需启动服务器。模型实验室可切换独立测试与追加实验。主模型在末季完整记录上平均错 27.21 单，比例规则错 28.16 单。逐月改进属于历史复核，未替换正式模型。
+从 GitHub 获取项目时点击 Code → Download ZIP，解压后用 Chrome 打开 index-plus.html，无需启动服务器。模型实验室可切换独立测试与追加实验。主模型在末季完整记录上平均错 27.21 单，比例规则错 28.16 单。逐月改进属于历史复核，未替换正式模型。
 
 用 R 4.6.1（含 MASS）与 Python 3.11 在项目根目录运行 python code/06_rebuild.py。精确指纹依赖原 Windows 环境、字体和软件版本。可选浏览器检查需要 Node、Playwright 和 Chrome。原始数据见 data/，许可见 [数据说明](data/README.md)。各阶段报告保留当时的决策与状态。详细答辩材料另行提交。
 
-**[打开正式离线系统](index.html)** · [六页演示路线与验收](reports/05-离线系统验收.md)
+**[原版系统存档](index.html)** · [六页演示路线与验收](reports/05-离线系统验收.md)
 
 [正式设计书](docs/正式设计书.md) · [术语表](CONTEXT.md) · [数据字典](data/README.md) · [立项验收](reports/00-立项验收.md) · [数据审计](reports/01-数据审计.md) · [探索与统计检验](reports/02-探索与统计检验.md) · [模型比较与诊断](reports/03-模型比较与诊断.md) · [冻结清单](docs/03-冻结清单.md) · [末季独立检验与策略](reports/04-末季独立检验与策略.md) · [工程验收](reports/06-工程验收与风险.md) · [答辩准备](docs/06-答辩准备.md) · [过程记录](docs/过程记录.md)
 
@@ -25,3 +25,7 @@
 [增强版网页](index-plus.html) 在模型实验室增加“逐月改进实验”，展示近期趋势、周期误差与历史天气的对照。正式独立测试仍沿用原冻结模型。[实验报告与复现方法](reports/06-追加建模实验.md)
 
 公开版使用 code/bootstrap.rds 保存随机数初始状态，更新了相关脚本、冻结对象与校验清单。模型系数、抽样结果和评分规则不变。
+
+## 界面与图表
+
+使用 index-plus.html 查看新版。原始 index.html 保留用于冻结结果校验。重绘新版图表可运行 python code/07_style.py，再运行 python code/06_plus_build.py。原版视频中的布局与新版有差异，预测结果一致。
