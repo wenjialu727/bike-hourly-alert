@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下一小时 · 模型实验室</title>
+<style>
+.line{display:grid;grid-template-columns:135px 1fr 60px;align-items:center;gap:12px;margin:11px 0;font-size:14px}.line i{background:#eaf0ef;border-radius:3px}.line span{height:14px;background:#829da2;border-radius:3px;display:block}.line b{text-align:right}.line.winner span{background:#028368}table{width:100%;font-size:14px;border-collapse:collapse}th,td{text-align:right;border-bottom:1px solid;padding:9px 0}th:first-child,td:first-child{text-align:left}summary{cursor:pointer;color:var(--accent)}@media(max-width:520px){.line{grid-template-columns:112px 1fr 46px;gap:5px;font-size:13px}}
+</style>
+<style>
+:root{--bg:#f2f6f5;--panel:#fff;--text:#17393c;--muted:#506b70;--rule:#d2dfdd;--accent:#006955;--warn:#8e4a08}
+body.dark{color-scheme:dark;--bg:#081c23;--panel:#102b34;--text:#eefaf7;--muted:#afc9cf;--rule:#31515b;--accent:#87ebc8;--warn:#ffcd87}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,.top{width:min(960px,94%);margin:0 auto;padding:24px 0}.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--rule);padding:14px 0}
+.top nav{display:flex;gap:4px}.top a{font-size:14px;text-decoration:none;padding:8px 12px;color:var(--muted);border-radius:8px}.top a[aria-current],.top a:hover{background:var(--panel);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.top b{display:flex;align-items:center;gap:10px;font-size:19px}.top svg{background:#91ebcd;border-radius:10px;padding:4px}
+article,section{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:22px;margin:14px 0}
+article section,.dark article:has(#clock){background:linear-gradient(115deg,#123f45,#0e323e)}
+h1{font-size:clamp(23px,3vw,30px);margin:6px 0}h2{font-size:19px;margin:0 0 12px}b,a,strong{color:var(--accent)}strong{font-size:32px}small,footer,article small{color:var(--muted);font-size:14px}
+button,select{background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:9px;padding:8px 12px}button.primary,button#reset:not(header button){background:#91ebcd;color:#0b3436}input{accent-color:var(--accent)}#note,#msg{color:var(--warn)}td,th{border-color:var(--rule)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:560px){article,section{padding:13px}.top a{padding:6px 8px}strong{font-size:23px}main{padding:16px 0}table{font-size:12px}}
+</style>
+<body class="light"><div class="top"><b><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#123e42" stroke-width="2.5"><circle cx="8" cy="24" r="6"/><circle cx="28" cy="24" r="6"/><path d="M8 24L14 13H24L17 24H8M17 24L12 9H8M28 24L22 6H28"/></svg>下一小时</b><nav><a href="lab.html" aria-current="page">模型实验室</a><a href="replay.html">历史回放</a><a href="strategy.html">策略模拟</a></nav></div>
+<main><small>开发验证　/　2012 年 7–9 月　·　2,208 小时</small><h1>预测下一小时，模型比简单规则准多少？</h1>
+<article><h2>平均每小时错多少单</h2><small>平均绝对误差 MAE，越短越好。灰色条表示简单规则。</small>
+<div class="line ">滚动中位数<i><span style="width:86.45%;background:#829da2"></span></i><b>43.22</b></div>
+<div class="line ">全额延续<i><span style="width:65.25%;background:#829da2"></span></i><b>32.63</b></div>
+<div class="line ">按比例延续<i><span style="width:62.87%;background:#829da2"></span></i><b>31.44</b></div>
+<div class="line ">线性回归<i><span style="width:60.69%;background:#028368"></span></i><b>30.34</b></div>
+<div class="line ">负二项 · 相对变化<i><span style="width:59.43%;background:#028368"></span></i><b>29.72</b></div>
+<div class="line winner">Poisson · 相对变化<i><span style="width:59.14%;background:#028368"></span></i><b>29.57</b></div>
+<p>按比例延续上一小时的偏差，平均错 31.44 单。相对变化版 Poisson 降到 29.57 单，改善约 <b>5.9%</b>。</p>
+<details><summary>为什么还要保留负二项回归？</summary><p>两种计数模型的平均误差仅差约 0.15 单。Poisson 的训练离散比为 5.76，负二项为 1.12，后者对波动幅度的描述更贴近训练数据。最终选择还需检验跨月稳定性。</p></details></article>
+<article><h2>能否识别每小时至少 500 单的高负荷？</h2><small>提醒线为 50%。AUC 越高，排序越好。Brier 越低，概率误差越小。</small>
+<table><thead><tr><th>模型</th><th>AUC</th><th>Brier</th><th>精确率</th><th>召回率</th></tr></thead><tbody>
+<tr><td>Logistic</td><td>0.99148</td><td>0.02714</td><td>90.6%</td><td>88.3%</td></tr>
+<tr><td>Probit</td><td>0.99152</td><td>0.02753</td><td>91.5%</td><td>87.5%</td></tr>
+</tbody></table><p>两者排序表现接近。Probit 出现极端概率警告，回放暂用 Logistic 估计概率，线性回归预测单量。</p><a href="replay.html">进入四小时值班回放 →</a></article>
+<article><h2>90% 预测区间能覆盖多少个小时？</h2><small>回放用线性回归。7 月校准，8–9 月复核 1,464 小时。宽度为上下限之差。</small>
+<table><thead><tr><th>区间方案</th><th>整体覆盖</th><th>平均宽度</th><th>通勤覆盖</th><th>通勤宽度</th></tr></thead><tbody>
+<tr><td>固定误差幅度</td><td>92.2%</td><td>139.4 单</td><td>82.5%</td><td>151.1 单</td></tr>
+<tr><td>按预测量调整</td><td>92.4%</td><td>137.0 单</td><td>92.5%</td><td>215.0 单</td></tr>
+</tbody></table><p>按预测量调整后，工作日通勤时段的区间更宽，漏掉的小时从 44 个降至 19 个。其他时段区间收窄，覆盖率从 94.2% 降至 92.4%。</p>
+<details><summary>如何理解 90%？</summary><p>目标是让大量小时中约九成的实际租借量落在区间内。相邻小时存在关联，未来覆盖率可能变化。通勤时段按工作日 7–9 点和 16–18 点开始的小时统计。</p></details></article><footer>此页只展示开发期结果，未使用末季测试集。数据来自 Hadi Fanaee-T，<a href="https://doi.org/10.24432/C5W894">UCI Bike Sharing</a>，CC BY 4.0。</footer></main></body></html>
+

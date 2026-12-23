@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下一小时 · 值班回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f2;color:#16363b;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:880px;margin:auto;padding:4vh 16px}header,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}small,footer{font-size:13px;color:#506b70}h1{font-size:26px;margin:4px 0}article{margin:18px 0;padding:24px;background:#103d43;color:white;border-radius:18px}article small{color:#b6dad6}strong{font-size:32px;display:block;font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer;background:white;color:#12454a;border:1px solid #b4cecc;border-radius:10px;padding:8px 15px}button:hover{box-shadow:0 0 0 2px #37ac9d}button.primary{background:#a2f1cd;border-color:#a2f1cd}section{background:white;border-radius:16px;padding:18px;margin-bottom:15px}table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}td,th{padding:9px 2px;border-bottom:1px solid #e2eaea}#line{height:7px;background:#396269;border-radius:8px;margin:18px 0;overflow:hidden}#bar{background:#a2f1cd;height:100%}#msg{color:#ffdfa5;min-height:28px}p{margin:12px 0}b{color:#047164}footer{margin:12px 0}a{color:inherit}@media(max-width:500px){strong{font-size:23px}article{padding:15px}button{padding:7px 10px}table{font-size:12px}}
+</style>
+<style>
+:root{--bg:#f2f6f5;--panel:#fff;--text:#17393c;--muted:#506b70;--rule:#d2dfdd;--accent:#006955;--warn:#8e4a08}
+body.dark{color-scheme:dark;--bg:#081c23;--panel:#102b34;--text:#eefaf7;--muted:#afc9cf;--rule:#31515b;--accent:#87ebc8;--warn:#ffcd87}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,.top{width:min(960px,94%);margin:0 auto;padding:24px 0}.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--rule);padding:14px 0}
+.top nav{display:flex;gap:4px}.top a{font-size:14px;text-decoration:none;padding:8px 12px;color:var(--muted);border-radius:8px}.top a[aria-current],.top a:hover{background:var(--panel);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.top b{display:flex;align-items:center;gap:10px;font-size:19px}.top svg{background:#91ebcd;border-radius:10px;padding:4px}
+article,section{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:22px;margin:14px 0}
+article section,.dark article:has(#clock){background:linear-gradient(115deg,#123f45,#0e323e)}
+h1{font-size:clamp(23px,3vw,30px);margin:6px 0}h2{font-size:19px;margin:0 0 12px}b,a,strong{color:var(--accent)}strong{font-size:32px}small,footer,article small{color:var(--muted);font-size:14px}
+button,select{background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:9px;padding:8px 12px}button.primary,button#reset:not(header button){background:#91ebcd;color:#0b3436}input{accent-color:var(--accent)}#note,#msg{color:var(--warn)}td,th{border-color:var(--rule)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:560px){article,section{padding:13px}.top a{padding:6px 8px}strong{font-size:23px}main{padding:16px 0}table{font-size:12px}}
+</style>
+<body class="dark"><div class="top"><b><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#123e42" stroke-width="2.5"><circle cx="8" cy="24" r="6"/><circle cx="28" cy="24" r="6"/><path d="M8 24L14 13H24L17 24H8M17 24L12 9H8M28 24L22 6H28"/></svg>下一小时</b><nav><a href="lab.html">模型实验室</a><a href="replay.html" aria-current="page">历史回放</a><a href="strategy.html">策略模拟</a></nav></div>
+<main><header><div><small>共享单车 · 历史回放　/　2012 年 8 月 5 日</small><h1>下一小时，需要提醒吗？</h1></div><nav><button id="auto">自动演示</button><button id="reset">重来</button></nav></header>
+<p>每小时达到 <b>500 单</b> 算高负荷。误报损失 1 分，漏报损失 5 分，越低越好。</p>
+<article><div class="flex"><span id="clock"></span><small id="step"></small></div><div id="line"><div id="bar"></div></div>
+<div class="flex"><div><small>上小时实际</small><strong id="prev"></strong></div><div><small>本小时预测</small><strong id="est"></strong></div><div><small>高负荷概率</small><strong id="prob"></strong></div></div>
+<p>90% 预测区间　<b id="interval"></b>　<small>按 7 月误差估算，实际值可能超出范围。</small></p><p id="msg" aria-live="polite"></p><nav id="actions"></nav></article>
+<section><div class="flex"><b>值班记录</b><span id="score"></span></div><table><thead><tr><th>时段</th><th>决定</th><th>实际</th><th>结果</th><th>损失</th></tr></thead><tbody id="rows"></tbody></table><p id="summary">作出决定后揭晓实际租借量。</p></section>
+<footer>教学情景 · 线性回归预测单量，Logistic 回归估计概率。自动演示采用 28% 提醒线，启动后从头回放。此片段专为展示策略分歧选取，不能代表整体收益。数据来自 <a href="https://doi.org/10.24432/C5W894">Hadi Fanaee-T / UCI Bike Sharing</a>，CC BY 4.0。</footer></main>
+<script>
+const data=[{"hour":11,"previous":364,"estimate":431,"prob":0.126548596342,"actual":437,"lo":339,"hi":523},{"hour":12,"previous":437,"estimate":478,"prob":0.389654379741,"actual":491,"lo":381,"hi":575},{"hour":13,"previous":491,"estimate":480,"prob":0.402303563423,"actual":523,"lo":382,"hi":577},{"hour":14,"previous":523,"estimate":518,"prob":0.694201573864,"actual":526,"lo":417,"hi":619}];
+const el=id=>document.getElementById(id);
+let i,log,mode,timer;
+function loss(a,x){return a?(x.actual>=500?0:1):(x.actual>=500?5:0)}
+function button(text,fn,primary=false){let b=document.createElement('button');b.textContent=text;b.onclick=fn;if(primary)b.className='primary';el('actions').append(b)}
+function paint(){
+ const x=data[i],done=log.length>i,end=done&&i===data.length-1;
+ el('clock').textContent=x.hour+':00 – '+(x.hour+1)+':00';
+ el('step').textContent=(mode?'自动演示':'人工值班')+'　'+(i+1)+' / '+data.length;
+ el('bar').style.width=(i+1)*100/data.length+'%';
+ el('prev').textContent=x.previous+' 单';el('est').textContent=x.estimate+' 单';el('prob').textContent=(100*x.prob).toFixed(1)+'%';
+ el('interval').textContent=x.lo+'–'+x.hi+' 单'; el('actions').replaceChildren();
+ el('msg').textContent=done?'实际 '+x.actual+' 单 · '+log[i].result+'，本次损失 '+log[i].cost+' 分':mode?'系统按 28% 提醒线判断。':'现在是 '+x.hour+' 点，请选择是否发出提醒。';
+ if(!mode&&!done){button('暂不提醒',()=>decide(false));button('发出提醒',()=>decide(true),true)}
+ if(!mode&&done&&!end)button('下一小时 →',next,true);
+ el('auto').textContent=timer?'暂停':mode&&!end?'继续演示':'自动演示';
+ el('rows').innerHTML=log.map((r,j)=>'<tr><td>'+data[j].hour+':00</td><td>'+(r.a?'提醒':'不提醒')+'</td><td>'+data[j].actual+'</td><td>'+r.result+'</td><td>'+r.cost+'</td></tr>').join('');
+ el('score').textContent='累计损失 '+log.reduce((s,r)=>s+r.cost,0)+' 分';
+ const total=c=>data.reduce((s,v)=>s+loss(v.prob>=c,v),0);
+ el('summary').textContent=end?'四小时对照 · 50% 提醒线损失 '+total(.5)+' 分，28% 提醒线损失 '+total(.28)+' 分。降低提醒线多一次误报，也少一次漏报。':done?'本轮已记入。全部结束后显示两种策略的总损失。':'作出决定后揭晓实际租借量。';
+}
+function decide(a){if(log.length!==i)return;let cost=loss(a,data[i]);log.push({a,cost,result:cost?(a?'误报':'漏报'):(a?'命中':'正确静默')});if(log.length===data.length)stop();paint()}
+function next(){if(i+1<data.length&&log.length>i){i++;paint()}}
+function stop(){clearInterval(timer);timer=null}
+function reset(m=false){stop();i=0;log=[];mode=m;paint()}
+el('auto').onclick=()=>{if(timer){stop();paint();return}if(!mode||log.length===data.length)reset(true);timer=setInterval(()=>log.length===i?decide(data[i].prob>=.28):next(),2400);paint()};
+el('reset').onclick=()=>reset();reset();
+</script></html>
+

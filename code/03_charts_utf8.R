@@ -1,0 +1,35 @@
+ink <- "#16393E"; teal <- "#00796D"; amber <- "#BC571A"; muted <- "#48676C"
+start <- function(name,title,desc){
+ png(paste0("figures/03-",name,".png"),width=1150,height=600,res=120,type="cairo",bg="white")
+ par(mar=c(3.6,5,4.9,2),family="Microsoft YaHei",las=1,fg=ink,col.axis=muted,mgp=c(2.6,.6,0),xaxs="i",yaxs="i",tcl=0)
+ plot.new()
+ mtext(title,3,2.6,adj=0,font=2,cex=1.3,col=ink)
+ mtext(desc,3,1.0,adj=0,cex=.9,col=muted)
+}
+finish <- function(note){
+ mtext(note,1,2.3,adj=0,col=muted,cex=.82)
+ dev.off()
+}
+r <- subset(read.csv("results/03-regression.csv"),period=="review")
+p <- read.csv("results/03-paired.csv")
+n <- c("linear","nb","poisson")
+q <- p[match(paste0(n,"-ratio"),p$comparison),]
+start("gain","三种回归的平均误差均低于比例延续规则","相对简单规则每小时少错的单量，越往右改善越多。横线为七日块配对重抽样 95% 区间。")
+plot.window(c(-.05,3.1),c(.55,3.55))
+axis(1,seq(0,3,.5),col=NA);axis(2,1:3,c("线性","负二项","Poisson"),col=NA)
+abline(v=seq(0,3,.5),col="#DEE8E8");abline(v=0,col=muted)
+arrows(-q$hi,1:3,-q$lo,1:3,code=3,length=.085,angle=90,col=teal,lwd=2.5)
+points(-q$difference,1:3,col=teal,pch=16,cex=1.6)
+text(-q$difference,1:3+.24,sprintf("%.2f 单",-q$difference),col=ink,font=2)
+finish("2012 年 8–9 月  ·  1,464 小时  ·  比例延续 MAE 为 30.68 单。区间反映开发期内的不确定性。")
+s <- subset(read.csv("results/03-reliability.csv"),limit==500 & model=="logit")
+start("calibration","概率排序准确，中间档的风险估计仍有偏差","横轴为组内平均预测概率，纵轴为实际达线比例。虚线上方表示低估，虚线下方表示高估。")
+plot.window(c(-.025,1.025),c(-.035,1.04))
+ticks <- seq(0,1,.2)
+axis(1,ticks,paste0(ticks*100,"%"),col=NA);axis(2,ticks,paste0(ticks*100,"%"),col=NA)
+abline(h=ticks,v=ticks,col="#DFE9E8");abline(0,1,col=muted,lty=2,lwd=2)
+points(s$prob,s$observed,pch=16,cex=1.45,col=ifelse(s$lower==.3,amber,teal))
+text(.36,.13,"预测 36.2%  /  实际 12.9%（31 小时）",pos=4,col=amber)
+text(.02,.92,"两端合计 1,268 小时",adj=0,col=ink,font=2)
+text(.02,.82,"其余各组仅 14–41 小时",adj=0,col=muted)
+finish("2012 年 8–9 月  ·  500 单情景  ·  Logistic 回归  ·  按预测概率每 10 个百分点分组。")

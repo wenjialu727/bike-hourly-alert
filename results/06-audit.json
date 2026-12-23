@@ -1,0 +1,15 @@
+{
+  "raw_rows": 17379,
+  "checked_hours": 4376,
+  "probability_values": 17504,
+  "fallback": 44,
+  "regular_intervals": 4332,
+  "max_count_error": 4.547473508864641e-12,
+  "max_probability_error": 3.11972669919669e-14,
+  "verified_cutoffs": 32,
+  "interval_scale": 4.007352111717337,
+  "data_folder_bytes": 281865,
+  "archive_expanded_bytes": 1219912,
+  "broken_links": [],
+  "html_sha256": "b0e5aede3fbabb40fc750d78ace7a1293328447c0a03a9f465a7e66cf4e9ff97"
+}

@@ -1,0 +1,2 @@
+# Frozen hashes are byte-based. Preserve source, reports and exported files during checkout.
+* -text

@@ -1,0 +1,186 @@
+{
+  "browser": "159.0.8154.60",
+  "errors": [],
+  "offline": true,
+  "scenarios": 16,
+  "last_replay": true,
+  "layouts": [
+    {
+      "width": 1366,
+      "height": 871,
+      "page": 1,
+      "wide": 0,
+      "controlsBelow": [
+        "查看回退案例",
+        "返回示例"
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 977,
+      "page": 2,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "page": 3,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1366,
+      "height": 857,
+      "page": 4,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "page": 5,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1366,
+      "height": 1061,
+      "page": 6,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1024,
+      "height": 944,
+      "page": 1,
+      "wide": 0,
+      "controlsBelow": [
+        "查看回退案例",
+        "返回示例"
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 975,
+      "page": 2,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1024,
+      "height": 776,
+      "page": 3,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1024,
+      "height": 887,
+      "page": 4,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "page": 5,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1024,
+      "height": 1099,
+      "page": 6,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1280,
+      "height": 860,
+      "page": 1,
+      "wide": 0,
+      "controlsBelow": [
+        "查看回退案例",
+        "返回示例"
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 967,
+      "page": 2,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "page": 3,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1280,
+      "height": 854,
+      "page": 4,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "page": 5,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1280,
+      "height": 1059,
+      "page": 6,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "page": 1,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "page": 2,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "page": 3,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "page": 4,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "page": 5,
+      "wide": 0,
+      "controlsBelow": []
+    },
+    {
+      "width": 1920,
+      "height": 1135,
+      "page": 6,
+      "wide": 0,
+      "controlsBelow": []
+    }
+  ]
+}

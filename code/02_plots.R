@@ -1,0 +1,56 @@
+ink <- "#16393E"; teal <- "#00796D"; amber <- "#BC571A"; muted <- "#48676C"
+start <- function(id,title,desc){
+ png(paste0("figures/02-",id,".png"),width=1200,height=660,res=125,type="cairo",bg="white")
+ par(mar=c(3.6,4.3,4.9,1.8),family="Microsoft YaHei",las=1,fg=ink,col.axis=muted,mgp=c(2.6,.6,0),xaxs="i",yaxs="i",tcl=0)
+ plot.new()
+ mtext(title,3,2.6,adj=0,font=2,cex=1.34,col=ink)
+ mtext(desc,3,1.0,adj=0,cex=.93,col=muted)
+}
+finish <- function(note){
+ mtext(note,1,2.35,adj=0,col=muted,cex=.82)
+ dev.off()
+}
+start("hours","工作日早晚各有一峰，休息日午后更忙","训练期每小时租借量中位数（单）    /    横轴为小时开始时间")
+plot.window(c(-.2,23.3),c(0,560))
+abline(h=seq(0,500,100),col="#DFE9E8")
+axis(1,c(seq(0,22,2),23),col=NA);axis(2,seq(0,500,100),col=NA)
+for(w in 0:1){
+ g <- subset(byhour,work==w)
+ lines(g$hour,g$median,type="o",col=c(amber,teal)[w+1],lwd=3.2,pch=c(17,16)[w+1],cex=.94)
+}
+legend("topleft",legend=c("工作日","休息日"),col=c(teal,amber),lwd=3,pch=c(16,17),bty="n",text.col=ink)
+text(c(8,17,13),c(426,489,344),c("426","489","344"),pos=3,col=c(teal,teal,amber),font=2)
+finish("2011 年 1 月至 2012 年 6 月  ·  13,003 个有记录的小时  ·  休息日包括周末与节假日")
+start("calendar","高负荷集中在傍晚，2012 年春季起更加频繁","每列为一天，每行为一个小时。灰色为缺少记录，棕色为至少 500 单。")
+dates <- seq(min(d$date),max(d$date),by="day")
+mat <- matrix(NA_real_,length(dates),24)
+mat[cbind(match(d$date,dates),d$hr+1)] <- d$cnt
+plot.window(c(.5,length(dates)+.5),c(-.5,26.2))
+pal <- c("#EDF6F4","#C2E6DD","#7CC7B7","#328F88","#114E59","#9A3E1B")
+rect(.5,-.5,length(dates)+.5,23.5,col="#A2AAB5",border=NA)
+image(seq_along(dates),0:23,mat,breaks=c(-1,49,149,249,349,499,1000),col=pal,add=TRUE,useRaster=TRUE)
+ticks <- which(format(dates,"%d")=="01")[seq(1,18,2)]
+axis(1,ticks,format(dates[ticks],"%y/%m"),col=NA);axis(2,c(seq(0,20,4),23),col=NA)
+legend("top",legend=c("0–49","50–149","150–249","250–349","350–499","≥500"),fill=pal,horiz=TRUE,cex=.75,border=NA,bg="white",box.col="white",text.col=ink)
+finish("日期按年/月标注  ·  棕色代表高负荷。2011 年 6 月有 37 小时达线，2012 年 6 月有 139 小时达线。")
+start("deviation","相邻小时的偏差通常同向，幅度可能快速缩小","横轴为上一小时偏差，纵轴为本小时偏差（单）。偏差等于实际租借量减去同类时段常态。")
+plot.window(c(-700,600),c(-700,600))
+abline(h=seq(-600,600,200),v=seq(-600,600,200),col="#EBF0F0")
+abline(h=0,v=0,col="#8CA8A7",lwd=1.4)
+points(z$delta,z$dev,pch=16,cex=.46,col="#00796D36")
+axis(1,seq(-600,600,200),col=NA);axis(2,seq(-600,600,200),col=NA)
+abline(0,1,col=muted,lty=2,lwd=1.5)
+points(473,61,pch=21,col=amber,bg="white",lwd=2,cex=1.35)
+text(473,61,"+473 → +61",pos=2,col=amber,font=2)
+text(-655,485,"虚线表示偏差原样延续",adj=0,col=muted)
+finish("12,677 个特征完整的训练小时  ·  橙圈为 2012 年 4 月 16 日 9 点，需求仍偏高，但偏差已明显缩小。")
+start("lags","偏差的相关性在前几小时迅速减弱","横轴为相隔小时数（按档排列），纵轴为 Pearson 相关系数。竖线为按周重抽样的 95% 区间。")
+plot.window(c(.4,7.6),c(0,1))
+axis(1,1:7,lt$lag,col=NA);axis(2,seq(0,1,.2),col=NA)
+abline(h=seq(0,1,.2),col="#DFE9E8")
+segments(1:7,0,1:7,lt$r,col="#C7E9E2",lwd=18)
+arrows(1:7,lt$lo,1:7,lt$hi,code=3,angle=90,length=.07,col=ink,lwd=1.7)
+points(1:7,lt$r,pch=16,col=teal,cex=1.35)
+text(1:7,lt$hi,sprintf("%.2f",lt$r),pos=3,col=ink,font=2)
+finish("77 个完整周  ·  每个间隔使用实际可匹配的记录  ·  24 小时处有小幅回升，不能把各档视作独立样本。")
+
