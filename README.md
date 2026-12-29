@@ -1,7 +1,7 @@
 # 共享单车全网租借量预测与高负荷预警
 《统计分析与建模》个人项目
 
-**[演示视频（旧版界面，2 分 24 秒）](Video-Abstract.mp4)** · [增强版离线系统](index-plus.html)
+**[演示视频（4 分 01 秒，中文字幕）](Video-Abstract.mp4)** · [增强版离线系统](index-plus.html)
 
 从 GitHub 获取项目时点击 Code → Download ZIP，解压后用 Chrome 打开 index-plus.html，无需启动服务器。模型实验室可切换独立测试与追加实验。主模型在末季完整记录上平均错 27.21 单，比例规则错 28.16 单。逐月改进属于历史复核，未替换正式模型。
 
@@ -28,4 +28,4 @@
 
 ## 界面与图表
 
-使用 index-plus.html 查看新版。原始 index.html 保留用于冻结结果校验。重绘新版图表可运行 python code/07_style.py，再运行 python code/06_plus_build.py。原版视频中的布局与新版有差异，预测结果一致。
+使用 index-plus.html 查看新版。原始 index.html 保留用于冻结结果校验。重绘新版图表可运行 python code/07_style.py，再运行 python code/06_plus_build.py。视频已内嵌中文字幕，另附 [SRT 字幕](Video-Abstract.srt)。
